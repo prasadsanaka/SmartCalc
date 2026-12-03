@@ -20,7 +20,7 @@ Then open `http://127.0.0.1:8080/` in your browser (or `http://127.0.0.1:8080/te
 
 ## Deploy to GitHub Pages
 
-The GitHub Actions workflow deploys the app to `https://prasadsanaka.github.io/SmartCalc/` whenever a commit is pushed to `master`. It can also be started manually from the repository's **Actions** tab. The first run may require enabling GitHub Pages with **GitHub Actions** as its build and deployment source in the repository's **Settings → Pages**.
+The GitHub Actions workflow deploys the app to `https://prasadsanaka.github.io/SmartCalc/` whenever a commit is pushed to `master`. It can also be started manually from the repository's **Actions** tab. Before the first successful run, a repository administrator must enable GitHub Pages and select **GitHub Actions** as its build and deployment source in **Settings → Pages**. The workflow token cannot enable Pages for a repository. After saving that setting, rerun the failed workflow from the **Actions** tab.
 
 ## Install on a phone
 
