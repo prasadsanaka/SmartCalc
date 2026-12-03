@@ -17,3 +17,16 @@ python serve.py
 ```
 
 Then open `http://127.0.0.1:8080/` in your browser (or `http://127.0.0.1:8080/tests/test-runner.html` to run the in-browser unit tests).
+
+## Deploy to GitHub Pages
+
+The GitHub Actions workflow deploys the app to `https://prasadsanaka.github.io/SmartCalc/` whenever a commit is pushed to `master`. It can also be started manually from the repository's **Actions** tab. The first run may require enabling GitHub Pages with **GitHub Actions** as its build and deployment source in the repository's **Settings → Pages**.
+
+## Install on a phone
+
+Open the deployed HTTPS site in a supported browser:
+
+- **Android:** Open it in Chrome and tap **Install** when prompted. If no prompt appears, use Chrome's menu and choose **Install app** or **Add to Home screen**.
+- **iPhone/iPad:** Open it in Safari, tap **Share → Add to Home Screen → Add**. The app's **Install** button also shows these steps.
+
+The installed app runs as a progressive web app and remains available offline after its first successful load. It is not an App Store or Google Play Store package.

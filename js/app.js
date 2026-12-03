@@ -54,6 +54,8 @@ const historyPanel = document.getElementById("historyPanel");
 const themeToggleBtn = document.getElementById("themeToggleBtn");
 const themeIcon = document.getElementById("themeIcon");
 const installBtn = document.getElementById("installBtn");
+const iosInstallDialog = document.getElementById("iosInstallDialog");
+const iosInstallCloseBtn = document.getElementById("iosInstallCloseBtn");
 
 // --- Theme & PWA ---
 function applyTheme(theme) {
@@ -77,6 +79,14 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+if (isIos && !isStandalone) {
+  installBtn.classList.remove("hidden");
+}
+
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   state.deferredInstallPrompt = e;
@@ -84,10 +94,19 @@ window.addEventListener("beforeinstallprompt", (e) => {
 });
 
 installBtn.addEventListener("click", async () => {
-  if (!state.deferredInstallPrompt) return;
-  state.deferredInstallPrompt.prompt();
-  await state.deferredInstallPrompt.userChoice;
-  state.deferredInstallPrompt = null;
+  if (state.deferredInstallPrompt) {
+    state.deferredInstallPrompt.prompt();
+    await state.deferredInstallPrompt.userChoice;
+    state.deferredInstallPrompt = null;
+    installBtn.classList.add("hidden");
+  } else if (typeof iosInstallDialog.showModal === "function") {
+    iosInstallDialog.showModal();
+  }
+});
+
+iosInstallCloseBtn.addEventListener("click", () => iosInstallDialog.close());
+
+window.addEventListener("appinstalled", () => {
   installBtn.classList.add("hidden");
 });
 
