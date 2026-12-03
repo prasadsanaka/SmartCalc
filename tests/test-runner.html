@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>HybridCalc Unit Tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f1f5f9; padding: 24px; }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; }
+    li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <h1>HybridCalc Unit Test Suite</h1>
+  <p id="summary">Running...</p>
+  <ul id="results"></ul>
+
+  <script type="module">
+    import { evaluateExpression, formatResult } from "../js/math-engine.js";
+    import {
+      parseProgrammerValue,
+      formatBases,
+      applyBitwiseOp,
+      convertUnit,
+      calculateEMI,
+      calculateSimpleInterest,
+      calculateCompoundInterest,
+      calculateLoanSummary,
+    } from "../js/modes.js";
+
+    const resultsEl = document.getElementById("results");
+    const summaryEl = document.getElementById("summary");
+    let passed = 0;
+    let failed = 0;
+
+    function test(name, fn) {
+      const li = document.createElement("li");
+      try {
+        fn();
+        passed += 1;
+        li.className = "pass";
+        li.textContent = `PASS: ${name}`;
+      } catch (err) {
+        failed += 1;
+        li.className = "fail";
+        li.textContent = `FAIL: ${name} — ${err.message}`;
+      }
+      resultsEl.appendChild(li);
+    }
+
+    function assertClose(actual, expected, eps = 1e-9) {
+      if (Math.abs(actual - expected) > eps) {
+        throw new Error(`Expected ${expected}, got ${actual}`);
+      }
+    }
+
+    function assertEqual(actual, expected) {
+      if (actual !== expected) {
+        throw new Error(`Expected ${expected}, got ${actual}`);
+      }
+    }
+
+    function assertThrows(fn) {
+      let threw = false;
+      try {
+        fn();
+      } catch {
+        threw = true;
+      }
+      if (!threw) throw new Error("Expected function to throw");
+    }
+
+    test("Basic arithmetic & precedence", () => {
+      assertEqual(evaluateExpression("2 + 3 * 4"), 14);
+      assertEqual(evaluateExpression("(2 + 3) * 4"), 20);
+      assertEqual(evaluateExpression("2^3^2"), 512);
+      assertEqual(evaluateExpression("-2^2"), -4);
+      assertEqual(evaluateExpression("(-2)^2"), 4);
+    });
+
+    test("Implicit multiplication & constants", () => {
+      assertClose(evaluateExpression("2pi"), 2 * Math.PI);
+      assertEqual(evaluateExpression("3(4 + 5)"), 27);
+      assertClose(evaluateExpression("2sin(30)", { angleMode: "DEG" }), 1);
+      assertClose(evaluateExpression("sin(pi/2)", { angleMode: "RAD" }), 1);
+    });
+
+    test("Postfix factorial & percent", () => {
+      assertEqual(evaluateExpression("5!"), 120);
+      assertEqual(evaluateExpression("50%"), 0.5);
+      assertEqual(evaluateExpression("200 * 10%"), 20);
+    });
+
+    test("Floating point formatting", () => {
+      assertEqual(formatResult(0.1 + 0.2), "0.3");
+      assertEqual(formatResult(Math.sin((30 * Math.PI) / 180)), "0.5");
+    });
+
+    test("Error handling", () => {
+      assertThrows(() => evaluateExpression("1 / 0"));
+      assertThrows(() => evaluateExpression("sqrt(-1)"));
+      assertThrows(() => evaluateExpression("foo(2)"));
+    });
+
+    test("Programmer conversions & bitwise ops", () => {
+      const val = parseProgrammerValue("FF", 16, 8);
+      const bases = formatBases(val, 8);
+      assertEqual(bases.hex, "FF");
+      assertEqual(bases.dec, "-1");
+      assertEqual(bases.oct, "377");
+      const masked = applyBitwiseOp(0b1100, "AND", 0b1010, 8);
+      assertEqual(masked, 0b1000);
+    });
+
+    test("Unit conversions", () => {
+      assertClose(convertUnit("length", 1, "km", "m"), 1000);
+      assertClose(convertUnit("temperature", 100, "c", "f"), 212);
+      assertClose(convertUnit("temperature", 0, "c", "k"), 273.15);
+    });
+
+    test("EMI calculation", () => {
+      const res = calculateEMI(120000, 0, 12);
+      assertClose(res.emi, 10000);
+      assertClose(res.totalInterest, 0);
+      const loan = calculateEMI(500000, 8.5, 60);
+      assertClose(loan.emi, 10258.2657, 1e-3);
+    });
+
+    test("Simple and compound interest calculations", () => {
+      const si = calculateSimpleInterest(10000, 10, 2);
+      assertClose(si.interest, 2000);
+      assertClose(si.totalAmount, 12000);
+
+      const ciAnnual = calculateCompoundInterest(10000, 10, 2, 1);
+      assertClose(ciAnnual.interest, 2100);
+      assertClose(ciAnnual.totalAmount, 12100);
+
+      const summary = calculateLoanSummary({
+        loanType: "compound",
+        principal: 10000,
+        annualRatePercent: 10,
+        tenureValue: 2,
+        tenureUnit: "years",
+        compoundsPerYear: 4,
+      });
+      assertClose(summary.simpleInterest, 2000);
+      assertClose(summary.compoundInterest, 2184.028975, 1e-4);
+      assertClose(summary.totalInterest, summary.compoundInterest);
+      assertClose(summary.monthlyPayment, (10000 + summary.compoundInterest) / 24, 1e-6);
+    });
+
+    summaryEl.textContent = `Completed: ${passed} passed, ${failed} failed`;
+  </script>
+</body>
+</html>

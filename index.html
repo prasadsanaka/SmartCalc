@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="HybridCalc — All-in-one Standard, Scientific, Graphing, Programmer & Unit/EMI Calculator PWA" />
+  <title>HybridCalc — Multi-Mode Calculator</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#hcGrad)" />
+            <path d="M9 11h6M12 8v6M17 11h6M9 21l5-5m0 5l-5-5M17 19.5h6M17 22.5h6" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="hcGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38bdf8" />
+                <stop offset="1" stop-color="#6366f1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">HybridCalc</h1>
+          <span class="brand-sub">Standard · Scientific · Graph · Programmer · Converter</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="installBtn" class="icon-btn hidden" type="button" title="Install App">
+          <span>Install</span>
+        </button>
+        <button id="historyToggleBtn" class="icon-btn mobile-only" type="button" title="Toggle History" aria-label="Toggle History">
+          History
+        </button>
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle Light/Dark Theme" aria-label="Toggle theme">
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode Tabs -->
+    <nav class="mode-tabs" role="tablist" aria-label="Calculator Modes">
+      <button class="mode-tab active" role="tab" aria-selected="true" data-mode="standard">Standard</button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-mode="scientific">Scientific</button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-mode="graphing">Graphing</button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-mode="programmer">Programmer</button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-mode="converter">Converter &amp; EMI</button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left / Primary Calculator Panel -->
+      <section class="primary-panel" aria-live="polite">
+        <!-- Standard & Scientific View -->
+        <div id="calcView" class="mode-view active">
+          <div class="display-card">
+            <div class="display-meta">
+              <div class="pill-group">
+                <button id="angleToggleBtn" class="mini-pill" type="button" title="Switch DEG / RAD">DEG</button>
+                <span id="memoryIndicator" class="mini-pill muted hidden" title="Memory Stored">M: <strong id="memoryValueLabel">0</strong></span>
+              </div>
+              <div class="display-hint">Type expression or use keypad</div>
+            </div>
+
+            <div class="expression-row">
+              <input
+                id="expressionInput"
+                class="expression-input"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="0"
+                aria-label="Mathematical expression"
+              />
+            </div>
+
+            <div class="result-row">
+              <span id="livePreview" class="live-preview"></span>
+              <button id="copyResultBtn" class="copy-btn" type="button" title="Copy result">Copy</button>
+            </div>
+          </div>
+
+          <!-- Memory Strip -->
+          <div class="memory-strip" role="group" aria-label="Memory controls">
+            <button class="mem-btn" data-mem="MC" type="button">MC</button>
+            <button class="mem-btn" data-mem="MR" type="button">MR</button>
+            <button class="mem-btn" data-mem="M+" type="button">M+</button>
+            <button class="mem-btn" data-mem="M-" type="button">M-</button>
+            <button class="mem-btn" data-mem="MS" type="button">MS</button>
+          </div>
+
+          <!-- Scientific Extension Pad (shown in scientific mode) -->
+          <div id="scientificPad" class="sci-grid hidden">
+            <button class="key fn" id="secondFnBtn" data-action="second" type="button">2nd</button>
+            <button class="key fn" data-insert="pi" type="button">π</button>
+            <button class="key fn" data-insert="e" type="button">e</button>
+            <button class="key fn" data-insert="abs(" type="button">|x|</button>
+            <button class="key fn" data-insert="!" type="button">n!</button>
+
+            <button class="key fn trig" data-fn="sin" data-alt="asin" type="button">sin</button>
+            <button class="key fn trig" data-fn="cos" data-alt="acos" type="button">cos</button>
+            <button class="key fn trig" data-fn="tan" data-alt="atan" type="button">tan</button>
+            <button class="key fn" data-insert="ln(" type="button">ln</button>
+            <button class="key fn" data-insert="log(" type="button">log</button>
+
+            <button class="key fn" data-insert="^2" type="button">x²</button>
+            <button class="key fn" data-insert="^" type="button">xʸ</button>
+            <button class="key fn" data-insert="sqrt(" type="button">√x</button>
+            <button class="key fn" data-insert="cbrt(" type="button">∛x</button>
+            <button class="key fn" data-insert="10^" type="button">10ˣ</button>
+          </div>
+
+          <!-- Standard Keypad -->
+          <div class="std-grid">
+            <button class="key util" data-action="clear" type="button">AC</button>
+            <button class="key util" data-action="backspace" type="button">⌫</button>
+            <button class="key fn" data-insert="(" type="button">(</button>
+            <button class="key fn" data-insert=")" type="button">)</button>
+
+            <button class="key num" data-insert="7" type="button">7</button>
+            <button class="key num" data-insert="8" type="button">8</button>
+            <button class="key num" data-insert="9" type="button">9</button>
+            <button class="key op" data-insert="/" type="button">÷</button>
+
+            <button class="key num" data-insert="4" type="button">4</button>
+            <button class="key num" data-insert="5" type="button">5</button>
+            <button class="key num" data-insert="6" type="button">6</button>
+            <button class="key op" data-insert="*" type="button">×</button>
+
+            <button class="key num" data-insert="1" type="button">1</button>
+            <button class="key num" data-insert="2" type="button">2</button>
+            <button class="key num" data-insert="3" type="button">3</button>
+            <button class="key op" data-insert="-" type="button">−</button>
+
+            <button class="key fn" data-insert="%" type="button">%</button>
+            <button class="key num" data-insert="0" type="button">0</button>
+            <button class="key num" data-insert="." type="button">.</button>
+            <button class="key op" data-insert="+" type="button">+</button>
+
+            <button class="key fn" data-action="negate" type="button">+/−</button>
+            <button class="key fn" data-action="ans" type="button">ANS</button>
+            <button class="key equals span-2" data-action="equals" type="button">=</button>
+          </div>
+        </div>
+
+        <!-- Graphing View -->
+        <div id="graphingView" class="mode-view">
+          <div class="graph-toolbar">
+            <div class="graph-inputs" id="graphFunctionsList">
+              <div class="graph-fn-row">
+                <span class="color-dot" style="background:#38bdf8"></span>
+                <label class="fn-prefix" for="graphFn1">f₁(x) =</label>
+                <input id="graphFn1" class="graph-fn-input" type="text" value="sin(x) * 2" placeholder="e.g. x^2 - 3" />
+              </div>
+              <div class="graph-fn-row">
+                <span class="color-dot" style="background:#f472b6"></span>
+                <label class="fn-prefix" for="graphFn2">f₂(x) =</label>
+                <input id="graphFn2" class="graph-fn-input" type="text" value="0.2 * x^2 - 1" placeholder="Optional second curve" />
+              </div>
+            </div>
+            <div class="graph-controls">
+              <button id="plotBtn" class="action-btn primary" type="button">Plot</button>
+              <button id="zoomInBtn" class="action-btn" type="button" title="Zoom In">+</button>
+              <button id="zoomOutBtn" class="action-btn" type="button" title="Zoom Out">−</button>
+              <button id="resetGraphBtn" class="action-btn" type="button" title="Reset View">Reset</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="graphCanvas" width="720" height="440"></canvas>
+            <div id="graphCoords" class="graph-coords">x: 0.00, y: 0.00</div>
+          </div>
+          <p class="graph-tip">Drag to pan, scroll to zoom. Supports <code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code>, <code>sqrt(x)</code>, <code>abs(x)</code>, <code>log(x)</code>, <code>ln(x)</code>, <code>x^2</code>.</p>
+        </div>
+
+        <!-- Programmer View -->
+        <div id="programmerView" class="mode-view">
+          <div class="prog-header">
+            <div class="prog-input-wrap">
+              <label for="progInput" class="prog-label">Input Value</label>
+              <input id="progInput" class="prog-input" type="text" value="255" spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="prog-selectors">
+              <div>
+                <label for="progBaseSelect" class="prog-label">Active Base</label>
+                <select id="progBaseSelect" class="prog-select">
+                  <option value="10" selected>DEC (10)</option>
+                  <option value="16">HEX (16)</option>
+                  <option value="8">OCT (8)</option>
+                  <option value="2">BIN (2)</option>
+                </select>
+              </div>
+              <div>
+                <label for="progWordSelect" class="prog-label">Word Size</label>
+                <select id="progWordSelect" class="prog-select">
+                  <option value="32" selected>DWORD (32-bit)</option>
+                  <option value="16">WORD (16-bit)</option>
+                  <option value="8">BYTE (8-bit)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="progError" class="inline-error hidden"></div>
+
+          <div class="base-cards">
+            <button class="base-card" data-select-base="16" type="button">
+              <span class="base-tag">HEX</span>
+              <code id="hexOut" class="base-val">FF</code>
+            </button>
+            <button class="base-card active" data-select-base="10" type="button">
+              <span class="base-tag">DEC</span>
+              <code id="decOut" class="base-val">255</code>
+            </button>
+            <button class="base-card" data-select-base="8" type="button">
+              <span class="base-tag">OCT</span>
+              <code id="octOut" class="base-val">377</code>
+            </button>
+            <button class="base-card" data-select-base="2" type="button">
+              <span class="base-tag">BIN</span>
+              <code id="binOut" class="base-val">1111 1111</code>
+            </button>
+          </div>
+
+          <div class="bitwise-box">
+            <h3>Bitwise Operations</h3>
+            <div class="bitwise-row">
+              <input id="bitwiseOperandB" class="prog-input small" type="text" value="15" placeholder="Operand B (in active base)" />
+              <div class="bitwise-btns">
+                <button class="action-btn" data-bitop="AND" type="button">AND (&amp;)</button>
+                <button class="action-btn" data-bitop="OR" type="button">OR (|)</button>
+                <button class="action-btn" data-bitop="XOR" type="button">XOR (^)</button>
+                <button class="action-btn" data-bitop="NOT" type="button">NOT (~)</button>
+                <button class="action-btn" data-bitop="SHL" type="button">&lt;&lt; 1</button>
+                <button class="action-btn" data-bitop="SHR" type="button">&gt;&gt; 1</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Converter & EMI View -->
+        <div id="converterView" class="mode-view">
+          <div class="subtabs">
+            <button class="subtab active" data-submode="units" type="button">Unit Converter</button>
+            <button class="subtab" data-submode="emi" type="button">Loan / EMI</button>
+          </div>
+
+          <div id="unitsSubView" class="subview active">
+            <div class="conv-row">
+              <label for="unitCategory">Category</label>
+              <select id="unitCategory" class="prog-select">
+                <option value="length">Length</option>
+                <option value="mass">Weight / Mass</option>
+                <option value="temperature">Temperature</option>
+                <option value="data">Digital Storage</option>
+                <option value="speed">Speed</option>
+              </select>
+            </div>
+
+            <div class="conv-grid">
+              <div class="conv-card">
+                <label for="unitFromSelect">From</label>
+                <select id="unitFromSelect" class="prog-select"></select>
+                <input id="unitFromInput" class="prog-input" type="number" step="any" value="1" />
+              </div>
+
+              <button id="swapUnitsBtn" class="swap-btn" type="button" title="Swap units">⇄</button>
+
+              <div class="conv-card">
+                <label for="unitToSelect">To</label>
+                <select id="unitToSelect" class="prog-select"></select>
+                <input id="unitToOutput" class="prog-input" type="text" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div id="emiSubView" class="subview">
+            <div class="loan-options-bar" role="group" aria-label="Interest calculation option">
+              <button class="loan-option active" data-loan-type="emi" type="button">EMI (Reducing)</button>
+              <button class="loan-option" data-loan-type="simple" type="button">Simple Interest</button>
+              <button class="loan-option" data-loan-type="compound" type="button">Compound Interest</button>
+            </div>
+
+            <div class="emi-form">
+              <div class="emi-field">
+                <label for="emiPrincipal">Principal Amount</label>
+                <input id="emiPrincipal" class="prog-input" type="number" min="0" step="100" value="500000" />
+              </div>
+              <div class="emi-field">
+                <label for="emiRate">Annual Interest Rate (%)</label>
+                <input id="emiRate" class="prog-input" type="number" min="0" step="0.1" value="8.5" />
+              </div>
+              <div class="emi-field">
+                <label for="emiTenure">Tenure</label>
+                <div class="tenure-group">
+                  <input id="emiTenure" class="prog-input" type="number" min="1" step="1" value="60" />
+                  <select id="loanTenureUnit" class="prog-select" aria-label="Tenure unit">
+                    <option value="months" selected>Months</option>
+                    <option value="years">Years</option>
+                  </select>
+                </div>
+              </div>
+              <div class="emi-field">
+                <label for="compoundFrequency">Compounding Frequency</label>
+                <select id="compoundFrequency" class="prog-select">
+                  <option value="12" selected>Monthly (12/yr)</option>
+                  <option value="4">Quarterly (4/yr)</option>
+                  <option value="2">Half-Yearly (2/yr)</option>
+                  <option value="1">Yearly (1/yr)</option>
+                  <option value="365">Daily (365/yr)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="emi-results">
+              <div class="emi-stat highlight" id="emiPrimaryCard">
+                <span id="emiPrimaryLabel">Monthly EMI</span>
+                <strong id="emiMonthlyOut">0.00</strong>
+              </div>
+              <div class="emi-stat" id="simpleInterestCard">
+                <span>Simple Interest</span>
+                <strong id="simpleInterestOut">0.00</strong>
+              </div>
+              <div class="emi-stat" id="compoundInterestCard">
+                <span>Compound Interest</span>
+                <strong id="compoundInterestOut">0.00</strong>
+              </div>
+              <div class="emi-stat">
+                <span>Total Interest</span>
+                <strong id="emiInterestOut">0.00</strong>
+              </div>
+              <div class="emi-stat">
+                <span>Total Payment</span>
+                <strong id="emiTotalOut">0.00</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right / History Tape Sidebar -->
+      <aside id="historyPanel" class="history-panel" aria-label="Calculation History">
+        <div class="history-header">
+          <h2>History Tape</h2>
+          <button id="clearHistoryBtn" class="text-btn" type="button">Clear</button>
+        </div>
+        <ul id="historyList" class="history-list">
+          <li class="history-empty">No calculations yet.</li>
+        </ul>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
